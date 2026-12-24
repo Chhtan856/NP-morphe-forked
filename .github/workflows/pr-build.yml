@@ -1,3 +1,4 @@
+
 name: Pull Request - Custom Manager APK Build
 
 on:
@@ -41,7 +42,10 @@ jobs:
           java-version: '21'
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
+        with:
+          accept-android-sdk-licenses: true
+          log-accepted-android-sdk-licenses: false
 
       - name: Build debug APK
         run: bash gradlew :app:assembleDebug --stacktrace
