@@ -1,3 +1,36 @@
+
+name: Pull Request - Custom Manager APK Build
+
+on:
+  pull_request:
+    branches:
+      - main
+    types:
+      - opened
+      - synchronize
+      - reopened
+    paths:
+      - 'app/**'
+      - 'patcher-core/**'
+      - 'gradle/**'
+      - '.github/workflows/**'
+      - '*.gradle.kts'
+      - 'gradle.properties'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-build-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-debug-apk:
+    name: Build PR APK
+    runs-on: ubuntu-latest
+
+    steps:
       - name: Check out pull request code
         uses: actions/checkout@v7
         with:
@@ -14,3 +47,15 @@
         with:
           accept-android-sdk-licenses: true
           log-accepted-android-sdk-licenses: false
+          packages: 'platform-tools'
+
+      - name: Build debug APK
+        run: bash gradlew :app:assembleDebug --stacktrace
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: morphe-custom-pr-${{ github.event.pull_request.number || github.run_number }}-debug
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
