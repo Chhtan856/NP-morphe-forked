@@ -25,6 +25,7 @@ pluginManagement {
         gradlePluginPortal()
     }
 }
+
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
@@ -37,35 +38,8 @@ dependencyResolutionManagement {
                 artifact()
             }
         }
-        maven {
-            // A repository must be specified for some reason. "registry" is a dummy.
-            url = uri("https://maven.pkg.github.com/MorpheApp/registry")
-            credentials {
-                val gprUser: String? = githubUser()
-                val gprKey: String? = githubToken()
-
-                username = gprUser.orEmpty().ifBlank { "anonymous" }
-                password = gprKey.orEmpty()
-            }
-        }
     }
 }
 
 rootProject.name = "morphe-manager"
 include(":app")
-include(":patcher-core")
-
-// Include morphe-patcher as a composite build if it exists locally
-mapOf(
-    "morphe-patcher" to "app.morphe:morphe-patcher",
-//    "ARSCLib" to "com.github.MorpheApp:ARSCLib"
-).forEach { (libraryPath, libraryName) ->
-    val libDir = file("../$libraryPath")
-    if (libDir.exists()) {
-        includeBuild(libDir) {
-            dependencySubstitution {
-                substitute(module(libraryName)).using(project(":"))
-            }
-        }
-    }
-}
