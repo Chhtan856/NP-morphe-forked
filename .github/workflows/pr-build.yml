@@ -51,9 +51,25 @@ jobs:
 
       - name: Build debug APK
         env:
-          GITHUB_ACTOR: ${{ secrets.GPR_USER }}
-          GITHUB_TOKEN: ${{ secrets.GPR_KEY }}
-        run: bash gradlew :app:assembleDebug --stacktrace
+          GPR_USER: ${{ secrets.GPR_USER }}
+          GPR_KEY: ${{ secrets.GPR_KEY }}
+        run: |
+          if [ -z "$GPR_USER" ] || [ -z "$GPR_KEY" ]; then
+            echo "::error::GPR_USER or GPR_KEY secret is empty or unavailable."
+            exit 1
+          fi
+
+          mkdir -p "$HOME/.gradle"
+          chmod 700 "$HOME/.gradle"
+
+          {
+            printf 'gpr.user=%s\n' "$GPR_USER"
+            printf 'gpr.key=%s\n' "$GPR_KEY"
+          } >> "$HOME/.gradle/gradle.properties"
+
+          chmod 600 "$HOME/.gradle/gradle.properties"
+
+          bash gradlew :app:assembleDebug --stacktrace
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
