@@ -44,11 +44,8 @@ jobs:
           java-version: '21'
           cache: gradle
           
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v4
-        with:
-          accept-android-sdk-licenses: true
-          log-accepted-android-sdk-licenses: false
+      - name: Accept Android SDK licenses (fallback)
+        run: set +o pipefail; yes | sdkmanager --licenses || true
           
 
       - name: Grant execute permission for gradlew
