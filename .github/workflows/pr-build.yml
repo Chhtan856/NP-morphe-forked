@@ -47,12 +47,10 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
         with:
-          api-level: 34
-          ANDROID_SDK_ROOT: ${{ runner.temp }}/android
-
+          packages: 'platform-tools'
+      
       - name: Accept Android SDK licenses
-        run: |
-          yes | sdkmanager --licenses
+        run: yes | sdkmanager --licenses
           
 
       - name: Grant execute permission for gradlew
